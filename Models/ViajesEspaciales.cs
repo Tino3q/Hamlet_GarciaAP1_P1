@@ -14,6 +14,5 @@ public class ViajesEspaciales
 
     [Required(ErrorMessage = "Este Campo Es Requerido")]
     public int Costo { get; set; }
-
-    public int MyProperty { get; set; }
+    
 }

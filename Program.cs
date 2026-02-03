@@ -1,6 +1,7 @@
 using Hamlet_GarciaAP1_P1.Components;
 using Hamlet_GarciaAP1_P1.DAL;
 using Microsoft.EntityFrameworkCore;
+using Hamlet_GarciaAP1_P1.Models;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -8,11 +9,11 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddRazorComponents()
     .AddInteractiveServerComponents();
 
-var app = builder.Build();
 
 var ConStr = builder.Configuration.GetConnectionString("SqlConStr");
 builder.Services.AddDbContextFactory<Contexto>(options => options.UseSqlServer(ConStr));
 
+var app = builder.Build();
 
 // Configure the HTTP request pipeline.
 if (!app.Environment.IsDevelopment())
