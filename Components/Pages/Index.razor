@@ -67,11 +67,6 @@
 
     public async Task Eliminar(int id)
     {
-        var eliminado = await ListaHuacales.Eliminar(id);
-        if (eliminado)
-        {
-            toastService.Notify(new(ToastType.Success, "Exito", "Eliminado correctamente."));
-            ListaHuacales = await huacalesService.Listar(e => true);
-        }
+      
     }
 }
