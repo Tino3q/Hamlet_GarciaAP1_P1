@@ -1,18 +1,23 @@
-﻿
-using System.ComponentModel.DataAnnotations;
+﻿using System.ComponentModel.DataAnnotations;
 namespace Hamlet_GarciaAP1_P1.Models;
 
 public class EntradasHuacales
 {
     [Key]
     [Required(ErrorMessage = "Este Campo Es Requerido")]
-    public int ViajeId { get; set; }
+    public int IdEntrada { get; set; }
     [Required(ErrorMessage = "Este Campo Es Requerido")] 
     public string Fecha {  get; set; }
     [Required(ErrorMessage = "Este Campo Es Requerido")]
-    public string Descripcion { get; set; }
+    public string NombreCliente { get; set; }
 
     [Required(ErrorMessage = "Este Campo Es Requerido")]
-    public int Costo { get; set; }
+    public int Cantidad { get; set; }
+
+    [Required(ErrorMessage = "Este Campo Es Requerido")]
+    public int precio { get; set; }
+
     
+
+
 }

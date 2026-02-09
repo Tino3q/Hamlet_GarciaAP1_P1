@@ -1,47 +1,48 @@
-﻿@page "/ViajesEspaciales/Index"
+﻿@page "/EntradaHuacales/Index"
 @rendermode InteractiveServer
-@inject ViajesEspacialesServices viajesService
+@inject EntradaHuacalesServices huacalesService
 @inject ToastService toastService
 
-<PageTitle>Registro De Viajes Espaciales</PageTitle>
+<PageTitle>Registro De Entrada De Huacales</PageTitle>
 
 <div class="container">
     <div class="card shadow-lg">
         <div class="card-header">
-            <h3>Registro de Viajes Espaciales</h3>
+            <h3>Registro de Entrada De Huacales</h3>
         </div>
         <div class="card-body">
             <div class="row mb-3">
                 <div class="col-md-6">
-                    <a href="/ViajesEspaciales/Create" class="btn btn-success">
+                    <a href="/EntradaHuacales/Create" class="btn btn-success">
                         Crear Nuevo
                     </a>
                 </div>
             </div>
-
             <table class="table table-bordered table-striped">
                 <thead>
                     <tr>
-                        <th>ID</th>
+                        <th>IdEntrada</th>
                         <th>Fecha</th>
-                        <th>Descripción</th>
+                        <th>Nombre Del Cliente</th>
+                        <th>Cantidad</th>
+                        <th>Precio</th>
                         <th>Costo</th>
-                        <th>Acciones</th>
                     </tr>
                 </thead>
                 <tbody>
-                    @foreach (var item in ListaViaje)
+                    @foreach (var item in ListaHuacales)
                     {
                         <tr>
-                            <td>@item.ViajeId</td>
+                            <td>@item.IdEntrada</td>
                             <td>@item.Fecha</td>
-                            <td>@item.Descripcion</td>
-                            <td>@item.Costo</td>
+                            <td>@item.NombreCliente</td>
+                            <td>@item.Cantidad</td>
+                            <td>@item.precio</td>      
                             <td>
-                                <a href="/ViajesEspaciales/Edit/@item.ViajeId" class="btn btn-outline-primary btn-sm">
+                                <a href="/EntradaHuacales/Edit/@item.IdEntrada" class="btn btn-outline-primary btn-sm">
                                     Editar
                                 </a>
-                                <button type="button" @onclick="() => Eliminar(item.ViajeId)" class="btn btn-outline-danger btn-sm">
+                                <button type="button" @onclick="() => Eliminar(item.IdEntrada)" class="btn btn-outline-danger btn-sm">
                                     Eliminar
                                 </button>
                             </td>
@@ -51,26 +52,26 @@
             </table>
         </div>
         <div class="card-footer">
-            <p>Total de registros: @ListaViaje.Count</p>
+            <p>Registro Totales: @ListaHuacales.Count</p>
         </div>
     </div>
 </div>
 
 @code {
-    public List<EntradasHuacales> ListaViaje { get; set; } = new List<EntradasHuacales>();
+    public List<EntradasHuacales> ListaHuacales { get; set; } = new List<EntradasHuacales>();
 
     protected override async Task OnInitializedAsync()
     {
-        ListaViaje = await viajesService.Listar(e => true);
+        ListaHuacales = await huacalesService.Listar(e => true);
     }
 
     public async Task Eliminar(int id)
     {
-        var eliminado = await viajesService.Eliminar(id);
+        var eliminado = await ListaHuacales.Eliminar(id);
         if (eliminado)
         {
-            toastService.Notify(new(ToastType.Success, "Éxito", "Eliminado correctamente."));
-            ListaViaje = await viajesService.Listar(e => true);
+            toastService.Notify(new(ToastType.Success, "Exito", "Eliminado correctamente."));
+            ListaHuacales = await huacalesService.Listar(e => true);
         }
     }
 }

@@ -21,28 +21,31 @@ namespace Hamlet_GarciaAP1_P1.Migrations
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
 
-            modelBuilder.Entity("Hamlet_GarciaAP1_P1.Models.ViajesEspaciales", b =>
+            modelBuilder.Entity("Hamlet_GarciaAP1_P1.Models.EntradasHuacales", b =>
                 {
-                    b.Property<int>("ViajeId")
+                    b.Property<int>("IdEntrada")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("int");
 
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("ViajeId"));
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("IdEntrada"));
 
-                    b.Property<int>("Costo")
+                    b.Property<int>("Cantidad")
                         .HasColumnType("int");
-
-                    b.Property<string>("Descripcion")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("Fecha")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
-                    b.HasKey("ViajeId");
+                    b.Property<string>("NombreCliente")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
 
-                    b.ToTable("viajesEspaciales");
+                    b.Property<int>("precio")
+                        .HasColumnType("int");
+
+                    b.HasKey("IdEntrada");
+
+                    b.ToTable("entradasHuacales");
                 });
 #pragma warning restore 612, 618
         }

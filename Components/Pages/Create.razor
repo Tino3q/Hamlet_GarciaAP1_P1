@@ -1,1 +1,59 @@
-﻿
+﻿@page "/ViajesEspaciales/Create"
+@rendermode InteractiveServer
+@inject EntradaHuacalesServices HuacalesServices
+@inject NavigationManager nav
+@inject ToastService toastService
+
+<PageTitle>Registro De Viajes Espaciales</PageTitle>
+
+<EditForm Model="entradaHuacales" OnValidSubmit="Guardar">
+    <DataAnnotationsValidator />
+    <div class="container">
+        <div class="card shadow-lg">
+            <div class="card-header">
+                <h3>Registro de Entrada De Huacales</h3>
+            </div>
+            <div class="card-body">
+                <div class="mb-3">
+                    <label class="form-label">IDHuacales:</label>
+                    <InputNumber @bind-Value="entradaHuacales.IdEntrada" class="form-control" readonly />
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Fecha:</label>
+                    <InputText @bind-Value="entradaHuacales.Fecha" class="form-control" />
+                    <ValidationMessage For="@(() => entradaHuacales.Fecha)" />
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Cliente:</label>
+                    <InputText @bind-Value="entradaHuacales.NombreCliente" class="form-control" />
+                    <ValidationMessage For="@(() => entradaHuacales.NombreCliente)" />
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Precio:</label>
+                    <InputNumber @bind-Value="entradaHuacales.Precio" class="form-control" />
+                    <ValidationMessage For="@(() =>entradaHuacales.Precio)" />
+                </div>
+            </div>
+            <div class="card-footer d-flex justify-content-center">
+                <a href="/EntradaHuacales/Index" class="btn btn-outline-secondary me-2">Volver</a>
+                <button type="submit" class="btn btn-success">Guardar</button>
+            </div>
+        </div>
+    </div>
+</EditForm>
+
+@code {
+    public EntradasHuacalesServices entradaHuacales { get; set; } = new EntradaHuacalesServices();
+
+    public async Task Guardar()
+    {
+        var guardo = await EntradaHuacalesServices.Guardar(entradaHuacales);
+        if (guardo)
+        {
+            toastService.Notify(new(ToastType.Success, "Exito", "Guardado correctamente."));
+            nav.NavigateTo("/EntradaHuacales/Index");
+        }
+    }
+}
+
+

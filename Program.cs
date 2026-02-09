@@ -12,7 +12,7 @@ builder.Services.AddRazorComponents()
 
 
 builder.Services.AddBootstrapBlazor();
-builder.Services.AddScoped<ViajesEspacialesServices>();
+builder.Services.AddScoped<EntradaHuacalesServices>();
 
 var ConStr = builder.Configuration.GetConnectionString("SqlConStr");
 builder.Services.AddDbContext<Contexto>(options => options.UseSqlServer(ConStr));

@@ -5,21 +5,19 @@ using System.Linq.Expressions;
 
 namespace Hamlet_GarciaAP1_P1.Services;
 
-public class ViajesEspacialesServices
+public class EntradaHuacalesServices
 {
 
     private readonly Contexto _contexto;
 
-    public ViajesEspacialesServices(Contexto contexto)
+    public EntradaHuacalesServices(Contexto contexto)
     {
         _contexto= contexto;
     }
 
-    public async Task<EntradasHuacales?>Buscar(int id)
-    {
-    }
+    
 
-    public async Task Guardar(EntradasHuacales viajesEspaciales)
+    public async Task Guardar(EntradasHuacales entradaHuacales)
     {
       
     }
@@ -31,7 +29,7 @@ public class ViajesEspacialesServices
     }
     public async Task<List<EntradasHuacales>> Listar(Expression<Func<EntradasHuacales, bool>> criterio)
     {
-        return await _contexto.viajesEspaciales
+        return await _contexto.entradasHuacales
             .Where(criterio)
             .AsNoTracking()
             .ToListAsync();
