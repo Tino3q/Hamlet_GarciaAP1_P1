@@ -8,30 +8,34 @@ namespace Hamlet_GarciaAP1_P1.Services;
 public class ViajesEspacialesServices
 {
 
-    private readonly IDbContextFactory<Contexto> _dbFactory;
+    private readonly Contexto _contexto;
 
-    public async Task<List<ViajesEspaciales>> Listar(Expression<Func<ViajesEspaciales, bool>> criterio)
+    public ViajesEspacialesServices(Contexto contexto)
     {
-        await using var contexto = await _dbFactory.CreateDbContextAsync();
-        return await contexto.viajesEspaciales
-            .Where(criterio)
-            .AsNoTracking()
-            .ToListAsync();
+        _contexto= contexto;
     }
 
-    public async Task<ViajesEspaciales?>Buscar(int Viajeid)
+    public async Task<EntradasHuacales?>Buscar(int id)
     {
-       
     }
 
-    public async Task Guardar(ViajesEspaciales viajesEspaciales)
+    public async Task Guardar(EntradasHuacales viajesEspaciales)
     {
       
     }
 
     public async Task Eliminar(int id)
     {
+
        
     }
+    public async Task<List<EntradasHuacales>> Listar(Expression<Func<EntradasHuacales, bool>> criterio)
+    {
+        return await _contexto.viajesEspaciales
+            .Where(criterio)
+            .AsNoTracking()
+            .ToListAsync();
+    }
+
 }
 

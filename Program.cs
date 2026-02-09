@@ -2,6 +2,7 @@ using Hamlet_GarciaAP1_P1.Components;
 using Hamlet_GarciaAP1_P1.DAL;
 using Microsoft.EntityFrameworkCore;
 using Hamlet_GarciaAP1_P1.Models;
+using Hamlet_GarciaAP1_P1.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -10,8 +11,11 @@ builder.Services.AddRazorComponents()
     .AddInteractiveServerComponents();
 
 
+builder.Services.AddBootstrapBlazor();
+builder.Services.AddScoped<ViajesEspacialesServices>();
+
 var ConStr = builder.Configuration.GetConnectionString("SqlConStr");
-builder.Services.AddDbContextFactory<Contexto>(options => options.UseSqlServer(ConStr));
+builder.Services.AddDbContext<Contexto>(options => options.UseSqlServer(ConStr));
 
 var app = builder.Build();
 
@@ -22,11 +26,10 @@ if (!app.Environment.IsDevelopment())
     // The default HSTS value is 30 days. You may want to change this for production scenarios, see https://aka.ms/aspnetcore-hsts.
     app.UseHsts();
 }
+
 app.UseStatusCodePagesWithReExecute("/not-found", createScopeForStatusCodePages: true);
 app.UseHttpsRedirection();
-
 app.UseAntiforgery();
-
 app.MapStaticAssets();
 app.MapRazorComponents<App>()
     .AddInteractiveServerRenderMode();

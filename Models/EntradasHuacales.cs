@@ -2,7 +2,7 @@
 using System.ComponentModel.DataAnnotations;
 namespace Hamlet_GarciaAP1_P1.Models;
 
-public class ViajesEspaciales
+public class EntradasHuacales
 {
     [Key]
     [Required(ErrorMessage = "Este Campo Es Requerido")]

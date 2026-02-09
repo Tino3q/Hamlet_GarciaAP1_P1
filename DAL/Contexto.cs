@@ -7,5 +7,5 @@ public class Contexto : DbContext
 {
   public Contexto(DbContextOptions<Contexto> options) : base(options) { }
 
-    public DbSet <ViajesEspaciales> viajesEspaciales { get; set; }
+    public DbSet <EntradasHuacales> entradasHuacales { get; set; }
 }

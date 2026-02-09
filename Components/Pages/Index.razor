@@ -1,6 +1,7 @@
 ﻿@page "/ViajesEspaciales/Index"
 @rendermode InteractiveServer
-@inject ViajesEspacialesServices viajesEspaciales
+@inject ViajesEspacialesServices viajesService
+@inject ToastService toastService
 
 <PageTitle>Registro De Viajes Espaciales</PageTitle>
 
@@ -22,24 +23,27 @@
                 <thead>
                     <tr>
                         <th>ID</th>
-                        <th>Nombres</th>
-                        <th>Email</th>
-                        <th>Edad</th>
+                        <th>Fecha</th>
+                        <th>Descripción</th>
+                        <th>Costo</th>
                         <th>Acciones</th>
                     </tr>
                 </thead>
                 <tbody>
-                    @foreach (var item in ListaViajes)
+                    @foreach (var item in ListaViaje)
                     {
                         <tr>
-                            <td>@item.EstudianteId</td>
-                            <td>@item.Nombres</td>
-                            <td>@item.Email</td>
-                            <td>@item.Edad</td>
+                            <td>@item.ViajeId</td>
+                            <td>@item.Fecha</td>
+                            <td>@item.Descripcion</td>
+                            <td>@item.Costo</td>
                             <td>
-                                <a href="/Estudiantes/Edit/@item.EstudianteId" class="btn btn-outline-primary btn-sm">
+                                <a href="/ViajesEspaciales/Edit/@item.ViajeId" class="btn btn-outline-primary btn-sm">
                                     Editar
                                 </a>
+                                <button type="button" @onclick="() => Eliminar(item.ViajeId)" class="btn btn-outline-danger btn-sm">
+                                    Eliminar
+                                </button>
                             </td>
                         </tr>
                     }
@@ -53,10 +57,20 @@
 </div>
 
 @code {
-    public List<ViajesEspaciales> ListaViaje { get; set; } = new List<ViajesEspaciales>();
+    public List<EntradasHuacales> ListaViaje { get; set; } = new List<EntradasHuacales>();
 
     protected override async Task OnInitializedAsync()
     {
-        ViajesEspaciales = await ViajesEspaciales.Lista(e => true);
+        ListaViaje = await viajesService.Listar(e => true);
+    }
+
+    public async Task Eliminar(int id)
+    {
+        var eliminado = await viajesService.Eliminar(id);
+        if (eliminado)
+        {
+            toastService.Notify(new(ToastType.Success, "Éxito", "Eliminado correctamente."));
+            ListaViaje = await viajesService.Listar(e => true);
+        }
     }
 }
