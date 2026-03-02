@@ -10,12 +10,17 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddRazorComponents()
     .AddInteractiveServerComponents();
 
-
-builder.Services.AddBootstrapBlazor();
-builder.Services.AddScoped<EntradaHuacalesServices>();
-
+//Inyeccion del contexto
 var ConStr = builder.Configuration.GetConnectionString("SqlConStr");
-builder.Services.AddDbContext<Contexto>(options => options.UseSqlServer(ConStr));
+//builder.Services.AddDbContext<Contexto>(o => o.UseSqlServer(ConStr));
+builder.Services.AddDbContextFactory<Contexto>(o => o.UseSqlServer(ConStr));
+
+//Inyeccion del service
+builder.Services.AddScoped<EntradasHuacalesService>();
+builder.Services.AddScoped<TiposHuacalesService>();
+
+// Inyeccion del servicio de Bootstrap
+builder.Services.AddBlazorBootstrap();
 
 var app = builder.Build();
 
@@ -27,9 +32,10 @@ if (!app.Environment.IsDevelopment())
     app.UseHsts();
 }
 
-app.UseStatusCodePagesWithReExecute("/not-found", createScopeForStatusCodePages: true);
 app.UseHttpsRedirection();
+
 app.UseAntiforgery();
+
 app.MapStaticAssets();
 app.MapRazorComponents<App>()
     .AddInteractiveServerRenderMode();

@@ -1,59 +1,145 @@
-﻿@page "/ViajesEspaciales/Create"
-@rendermode InteractiveServer
-@inject EntradaHuacalesServices HuacalesServices
-@inject NavigationManager nav
+﻿@page "/EntradasHuacales/Create"
+@rendermode InteractiveServer 
+@inject EntradasHuacalesService entradasService
+@inject TiposHuacalesService tiposService
+@inject NavigationManager navigationManager
 @inject ToastService toastService
 
-<PageTitle>Registro De Viajes Espaciales</PageTitle>
+<PageTitle>Crear Entrada de Huacales</PageTitle>
 
-<EditForm Model="entradaHuacales" OnValidSubmit="Guardar">
+<EditForm Model="Entrada" OnValidSubmit="Guardar" FormName="CrearEntradaForm">
     <DataAnnotationsValidator />
+
     <div class="container">
         <div class="card shadow-lg">
-            <div class="card-header">
-                <h3>Registro de Entrada De Huacales</h3>
+            <div class="card-header text-center">
+                <h5 class="card-title">Crear Entrada de Huacales</h5>
             </div>
+
             <div class="card-body">
                 <div class="mb-3">
-                    <label class="form-label">IDHuacales:</label>
-                    <InputNumber @bind-Value="entradaHuacales.IdEntrada" class="form-control" readonly />
+                    <label class="form-label"><strong>EntradaId</strong></label>
+                    <InputNumber class="form-control" @bind-Value="Entrada.EntradaId" readonly />
                 </div>
                 <div class="mb-3">
-                    <label class="form-label">Fecha:</label>
-                    <InputText @bind-Value="entradaHuacales.Fecha" class="form-control" />
-                    <ValidationMessage For="@(() => entradaHuacales.Fecha)" />
+                    <label class="form-label"><strong>Fecha</strong></label>
+                    <InputDate class="form-control" @bind-Value="Entrada.Fecha" />
                 </div>
                 <div class="mb-3">
-                    <label class="form-label">Cliente:</label>
-                    <InputText @bind-Value="entradaHuacales.NombreCliente" class="form-control" />
-                    <ValidationMessage For="@(() => entradaHuacales.NombreCliente)" />
+                    <label class="form-label"><strong>Nombre Cliente</strong></label>
+                    <InputText class="form-control" @bind-Value="Entrada.NombreCliente" />
+                    <ValidationMessage For="(() => Entrada.NombreCliente)" />
                 </div>
-                <div class="mb-3">
-                    <label class="form-label">Precio:</label>
-                    <InputNumber @bind-Value="entradaHuacales.Precio" class="form-control" />
-                    <ValidationMessage For="@(() =>entradaHuacales.Precio)" />
+
+                <div class="border border-success p-3 mt-3">
+                    <h5>Detalles de la Entrada</h5>
+                    <div class="row">
+                        <div class="col-4">
+                            <label class="form-label"><strong>Tipo Huacal</strong></label>
+                            <InputSelect class="form-control form-select" @bind-Value="DetalleSeleccionado.TipoId">
+                                <option value="0" selected disabled>Elija una opción</option>
+                                @foreach (var tipo in ListaTipos)
+                                {
+                                    <option value="@tipo.TipoId">@tipo.Descripcion</option>
+                                }
+                            </InputSelect>
+                        </div>
+                        <div class="col-3">
+                            <label class="form-label"><strong>Cantidad</strong></label>
+                            <InputNumber class="form-control" @bind-Value="DetalleSeleccionado.Cantidad" />
+                        </div>
+                        <div class="col-3">
+                            <label class="form-label"><strong>Precio</strong></label>
+                            <InputNumber class="form-control" @bind-Value="DetalleSeleccionado.Precio" />
+                        </div>
+                        <div class="col-2 mt-4">
+                            <button type="button" class="btn btn-outline-success" @onclick="AgregarDetalle">
+                                <i class="bi bi-plus-circle"></i> Agregar
+                            </button>
+                        </div>
+                    </div>
+
+                    <table class="table mt-3">
+                        <thead>
+                            <tr>
+                                <th>Tipo</th>
+                                <th>Cantidad</th>
+                                <th>Precio</th>
+                                <th>Total</th>
+                                <th>Remover</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var detalle in Entrada.EntradasHuacalesDetalle)
+                            {
+                                <tr>
+                                    <td>@ListaTipos.FirstOrDefault(t => t.TipoId == detalle.TipoId)?.Descripcion</td>
+                                    <td>@detalle.Cantidad</td>
+                                    <td>@detalle.Precio.ToString("N2")</td>
+                                    <td>@((detalle.Cantidad * detalle.Precio).ToString("N2"))</td>
+                                    <td>
+                                        <button type="button" class="btn btn-outline-danger" @onclick="() => RemoverDetalle(detalle)">
+                                            <i class="bi bi-trash"></i>
+                                        </button>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
                 </div>
             </div>
-            <div class="card-footer d-flex justify-content-center">
-                <a href="/EntradaHuacales/Index" class="btn btn-outline-secondary me-2">Volver</a>
-                <button type="submit" class="btn btn-success">Guardar</button>
+
+            <div class="card-footer text-center">
+                <a href="/EntradasHuacales/Index" class="btn btn-secondary"> <i class="bi bi-arrow-left"></i> Volver</a>
+                <button type="submit" class="btn btn-primary"> <i class="bi bi-floppy"></i> Guardar</button>
             </div>
         </div>
     </div>
 </EditForm>
 
 @code {
-    public EntradasHuacalesServices entradaHuacales { get; set; } = new EntradaHuacalesServices();
+    [SupplyParameterFromForm] 
+    public EntradasHuacales Entrada { get; set; } = new();
+    
+    public EntradasHuacalesDetalle DetalleSeleccionado { get; set; } = new();
+    public List<TiposHuacales> ListaTipos { get; set; } = new();
+
+    protected override async Task OnInitializedAsync()
+    {
+        ListaTipos = await tiposService.Listar(t => true);
+        if (Entrada.Fecha == default) Entrada.Fecha = DateTime.Now;
+    }
+
+    private void AgregarDetalle()
+    {
+        if (DetalleSeleccionado.TipoId > 0 && DetalleSeleccionado.Cantidad > 0)
+        {
+            Entrada.EntradasHuacalesDetalle.Add(new EntradasHuacalesDetalle
+            {
+                TipoId = DetalleSeleccionado.TipoId,
+                Cantidad = DetalleSeleccionado.Cantidad,
+                Precio = DetalleSeleccionado.Precio
+            });
+            DetalleSeleccionado = new EntradasHuacalesDetalle();
+        }
+    }
 
     public async Task Guardar()
     {
-        var guardo = await EntradaHuacalesServices.Guardar(entradaHuacales);
-        if (guardo)
+        var paso = await entradasService.Guardar(Entrada);
+        if (paso)
         {
-            toastService.Notify(new(ToastType.Success, "Exito", "Guardado correctamente."));
-            nav.NavigateTo("/EntradaHuacales/Index");
+            toastService.ShowSuccess("Guardado correctamente");
+            navigationManager.NavigateTo("/EntradasHuacales/Index");
+        }
+        else
+        {
+            toastService.ShowError("Error al guardar");
         }
     }
+
+    public void RemoverDetalle(EntradasHuacalesDetalle detalle)
+    {
+        Entrada.EntradasHuacalesDetalle.Remove(detalle);
+    }
 }
-
-

@@ -1,72 +1,110 @@
-﻿@page "/EntradaHuacales/Index"
+﻿@page "/EntradasHuacales/Index"
 @rendermode InteractiveServer
-@inject EntradaHuacalesServices huacalesService
-@inject ToastService toastService
 
-<PageTitle>Registro De Entrada De Huacales</PageTitle>
+@using Microsoft.AspNetCore.Components.QuickGrid
+@inject EntradasHuacalesService entradasService
+@inject NavigationManager navigationManager
+
+<PageTitle> Registro Entradas De Huacales</PageTitle>
 
 <div class="container">
     <div class="card shadow-lg">
-        <div class="card-header">
-            <h3>Registro de Entrada De Huacales</h3>
+        <div class="card-header d-flex justify-content-between align-center mb-4">
+            <h5 class="card-title">Registro Entradas Huacales</h5>
+            <a href="/EntradasHuacales/Create" class="btn btn-primary">
+                <span class="bi bi-plus-square mt-3"></span> Crear
+            </a>
         </div>
+
         <div class="card-body">
-            <div class="row mb-3">
-                <div class="col-md-6">
-                    <a href="/EntradaHuacales/Create" class="btn btn-success">
-                        Crear Nuevo
-                    </a>
+            <div class="row align-items-center mb-3">
+                <div class="col-3">
+                    <InputSelect class="form-select" @bind-Value="Filtro">
+                        <option value="" selected disabled>Filtrar por</option>
+                        <option value="Cliente">Cliente</option>
+                        <option value="Cantidad">Cantidad</option>
+                    </InputSelect>
+                </div>
+                <div class="col-4">
+                    <div class="input-group">
+                        <input class="form-control" @bind="ValorFiltro" @bind:event="oninput" placeholder="Buscar..." />
+                    </div>
                 </div>
             </div>
-            <table class="table table-bordered table-striped">
-                <thead>
-                    <tr>
-                        <th>IdEntrada</th>
-                        <th>Fecha</th>
-                        <th>Nombre Del Cliente</th>
-                        <th>Cantidad</th>
-                        <th>Precio</th>
-                        <th>Costo</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    @foreach (var item in ListaHuacales)
-                    {
-                        <tr>
-                            <td>@item.IdEntrada</td>
-                            <td>@item.Fecha</td>
-                            <td>@item.NombreCliente</td>
-                            <td>@item.Cantidad</td>
-                            <td>@item.precio</td>      
-                            <td>
-                                <a href="/EntradaHuacales/Edit/@item.IdEntrada" class="btn btn-outline-primary btn-sm">
-                                    Editar
-                                </a>
-                                <button type="button" @onclick="() => Eliminar(item.IdEntrada)" class="btn btn-outline-danger btn-sm">
-                                    Eliminar
-                                </button>
-                            </td>
-                        </tr>
-                    }
-                </tbody>
-            </table>
+
+            <div class="row mt-3 mb-4">
+                <div class="col-3">
+                    <label><strong>Desde</strong></label>
+                    <InputDate class="form-control" @bind-Value="Desde"></InputDate>
+                </div>
+                <div class="col-3">
+                    <label><strong>Hasta</strong></label>
+                    <InputDate class="form-control" @bind-Value="Hasta"></InputDate>
+                </div>
+            </div>
+
+            <div class="grid-container">
+                <QuickGrid Items="@EntradasFiltradas" Class="table table-hover text-center">
+                    <PropertyColumn Property="@(e => e.EntradaId)" Title="ID" Sortable="true" />
+                    <PropertyColumn Property="@(e => e.Fecha)" Title="Fecha" Format="dd/MM/yyyy" Sortable="true" />
+                    <PropertyColumn Property="@(e => e.NombreCliente)" Title="Cliente" Sortable="true" />
+                    <TemplateColumn Title="Total Huacales">
+                        @context.EntradasHuacalesDetalle.Sum(d => d.Cantidad)
+                    </TemplateColumn>
+                    <TemplateColumn Title="Monto Total">
+                        @context.EntradasHuacalesDetalle.Sum(d => d.Cantidad * d.Precio).ToString("N2")
+                    </TemplateColumn>
+                    <TemplateColumn Title="Editar">
+                        <a href="/EntradasHuacales/Edit/@context.EntradaId" class="btn btn-outline-primary bi bi-pencil-square"></a>
+                    </TemplateColumn>
+                </QuickGrid>
+            </div>
         </div>
-        <div class="card-footer">
-            <p>Registro Totales: @ListaHuacales.Count</p>
+
+        <div class="card-footer d-flex justify-content-between align-center mb-4">
+            <label class="ms-3"><strong>Cantidad de Entradas:</strong> @EntradasFiltradas.Count()</label>
+            <div class="col-5">
+                <label class="ms-5"><strong>Total General:</strong> $@EntradasFiltradas.AsEnumerable().Sum(e => e.EntradasHuacalesDetalle.Sum(d => d.Cantidad * d.Precio)).ToString("N2")</label>
+            </div>
         </div>
     </div>
 </div>
 
 @code {
-    public List<EntradasHuacales> ListaHuacales { get; set; } = new List<EntradasHuacales>();
+    private IQueryable<EntradasHuacales>? ListaEntradas;
+    public string Filtro { get; set; } = string.Empty;
+    public string ValorFiltro { get; set; } = string.Empty;
+    public DateTime? Desde { get; set; }
+    public DateTime? Hasta { get; set; }
 
     protected override async Task OnInitializedAsync()
     {
-        ListaHuacales = await huacalesService.Listar(e => true);
+        var lista = await entradasService.Listar(e => true);
+        ListaEntradas = lista.AsQueryable();
     }
 
-    public async Task Eliminar(int id)
+    private IQueryable<EntradasHuacales> EntradasFiltradas
     {
-      
+        get
+        {
+            if (ListaEntradas == null) return Enumerable.Empty<EntradasHuacales>().AsQueryable();
+
+            var query = ListaEntradas;
+
+            if (Desde.HasValue && Hasta.HasValue)
+            {
+                query = query.Where(f => f.Fecha.Date >= Desde.Value.Date && f.Fecha.Date <= Hasta.Value.Date);
+            }
+
+            if (!string.IsNullOrEmpty(ValorFiltro))
+            {
+                if (Filtro == "Cliente")
+                    query = query.Where(c => c.NombreCliente.ToLower().Contains(ValorFiltro.ToLower()));
+                else if (Filtro == "Cantidad" && int.TryParse(ValorFiltro, out int cant))
+                    query = query.Where(e => e.EntradasHuacalesDetalle.Sum(d => d.Cantidad) == cant);
+            }
+
+            return query;
+        }
     }
 }

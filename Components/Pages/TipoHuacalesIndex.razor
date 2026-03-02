@@ -1,0 +1,32 @@
+﻿@page "/TiposHuacales/Index"
+@inject TiposHuacalesService tiposService
+
+<h3>Catálogo de Tipos de Huacales</h3>
+<table class="table">
+    <thead>
+        <tr>
+            <th>ID</th>
+            <th>Descripción</th>
+            <th>Existencia</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var tipo in ListaTipos)
+        {
+            <tr>
+                <td>@tipo.TipoId</td>
+                <td>@tipo.Descripcion</td>
+                <td>@tipo.Existencia</td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+@code {
+    public List<TiposHuacales> ListaTipos { get; set; } = [];
+
+    protected override async Task OnInitializedAsync()
+    {
+        ListaTipos = await tiposService.Listar(t => true);
+    }
+}
