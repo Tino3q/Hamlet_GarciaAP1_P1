@@ -1,23 +1,19 @@
 ﻿using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
+
 namespace Hamlet_GarciaAP1_P1.Models;
 
-public class EntradasHuacales
+public partial class EntradasHuacales
 {
     [Key]
-    [Required(ErrorMessage = "Este Campo Es Requerido")]
-    public int IdEntrada { get; set; }
-    [Required(ErrorMessage = "Este Campo Es Requerido")] 
-    public string Fecha {  get; set; }
-    [Required(ErrorMessage = "Este Campo Es Requerido")]
-    public string NombreCliente { get; set; }
+    public int EntradaId { get; set; }
 
     [Required(ErrorMessage = "Este Campo Es Requerido")]
-    public int Cantidad { get; set; }
+    public DateTime Fecha { get; set; } = DateTime.Now;
 
     [Required(ErrorMessage = "Este Campo Es Requerido")]
-    public int precio { get; set; }
+    public string NombreCliente { get; set; } = null!;
 
-    
-
-
+    [InverseProperty("Entrada")]
+    public virtual ICollection<EntradasHuacalesDetalle> EntradasHuacalesDetalle { get; set; } = new List<EntradasHuacalesDetalle>();
 }
